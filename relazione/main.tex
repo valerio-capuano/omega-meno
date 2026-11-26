@@ -1,0 +1,145 @@
+\documentclass{article}
+\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{subfigure}
+\usepackage{listings}
+\usepackage{verbatim}
+\usepackage{siunitx}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{subfigure}
+\usepackage[italian]{babel} % qui si dichiara la lingua del documento
+
+\title{$\Omega^{-}$: una scoperta iconica\\[0.3em] \large Un metodo per simulare la scoperta che ha confermato il modello statico a quark.}
+\author{Valerio Capuano}
+\date{C.d.S. in Physics, Università degli Studi di Catania, A.A. 2025-2026}
+
+\begin{document}
+
+    \maketitle
+    \section*{Abstract}
+        Una simulazione su \textit{GEANT} permette di simulare la scoperta della particella $\Omega^{-}$, rappresentando le tracce delle particelle cariche prodotte in una camera a bolle e deflesse da un campo magnetico costante, e di acquisire i dati per risalire alla sua massa. Con un accumulo massivo di questi dati è possibile, con \textit{ROOT}, riprodurre uno spettro di massa invariante con un ottimo significato statistico.
+        
+
+    \section*{Introduzione}
+        Il modello statico a quark nacque con l'idea di creare uno strumento matematico e rigoroso che spiegasse la vasta gamma di particelle che progressivamente venivano scoperte. Infatti, dopo la scoperta delle prime particelle strane, si cominciò ad abbandonare l'idea che fossero tutte elementari e si diffuse l'obiettivo di spiegarne la variabilità, cercando di verificare una simmetria non ancora osservata.
+
+        Il modello, per quanto riguarda i barioni, prevedeva l'esistenza di due multipletti, un ottetto e un decupletto, che avrebbero contenuto e classificato molte delle particelle scoperte e previsto l'esistenza di altre. Nella figura \ref{fig:articolo} sono rappresentati l'ottetto e il decupletto di barioni corrispondenti, nella comoda rappresentazione sul piano $I_3Y$ che riporta nelle ascisse la terza componente dell'isospin e nelle ordinate l'ipercarica.
+
+        Oltre a classificare le particelle, il modello spiegava quasi perfettamente i valori numerici della loro massa, che sembrava crescere di circa $\SI{150}{\mega\electronvolt}$ per ogni unità di stranezza. A tal proposito, la scoperta della particella $\Omega^{-}$ fu esemplare perché non solo fu provato che decadesse solo per interazione debole, in accordo con la sua stranezza di valore massimo, ma anche la sua massa corrispondeva con quella prevista.
+    
+    \section{L'esperimento}
+        La particella $\Omega^{-}$ è un barione che consiste di tre quark strange, e venne scoperta nel 1964 con un apparato sperimentale squisitamente analogico: un fascio di kaoni negativi $K^{-}$ è stato mandato su un bersaglio contenente protoni $p$, e i prodotti di decadimento sono stati osservati mediante le tracce lasciate su una camera a bolle immersa in un campo magnetico.
+
+        L'idea di fondo fu quella di misurare il raggio di curvatura in maniera analogica da delle lastre fotografiche, così da risalire all'impulso delle particelle prodotte e alla massa della particella madre auspicabilmente prodotta in seguito alla collisione. A tal proposito, dato che le particelle neutre prodotte non avrebbero lasciato alcuna traccia nella camera, era necessario osservare i loro decadimenti successivi in particelle cariche.
+
+        Nella figura \ref{fig:articolo} sono riportate le immagini dell'articolo originale, che rappresentano il canale d'oro della scoperta, il decupletto di barioni e le tracce osservate.
+
+        \begin{figure}[h!]
+            \centering
+            \caption{immagini articolo originale}
+            \label{fig:articolo}
+            \subfigure[catena di decadimento]
+                {
+                    \includegraphics[width=7cm]{catena.png}
+                }
+            \subfigure[decupletto di barioni]
+                {
+                    \includegraphics[width=7cm]{decupletto.png}
+                }
+            
+            \subfigure[tracce dalla camera a bolle]
+                {
+                    \includegraphics[width=14cm]{esperimento.jpg}
+                }
+        \end{figure}
+
+        \subsection{Il calcolo della massa}
+            L'energia totale delle reazioni è un invariante relativistico, e applicare il metodo della massa invariante significa calcolare l'energia nel laboratorio noti massa e impulso di ciascuna particella, quindi sommarle opportunamente per ottenere l'energia della particella madre.
+
+            Noti massa e impulso di una particella, l'energia si può calcolare sfruttando la relazione di mass-shell:
+            \begin{equation}\label{for:energia}
+                E^2=p^2+m^2\qquad\Rightarrow\qquad E=\sqrt{p^2+m^2}
+            \end{equation}
+
+            Invece, misurato il raggio di curvatura $R$ e noto il campo magnetico $B$ applicato, l'impulso si trova uguagliando la forza di Lorentz con l'espressione di quella centripeta:
+            \begin{equation}
+                qvB=m\frac{v^2}{R}\qquad\Rightarrow\qquad p=qBR
+            \end{equation}
+            Dove $q$ è semplicemente la carica della particella.
+
+    \section{La simulazione}
+        Il programma di simulazione \textit{GEANT} permette di simulare processi fisici, di estrarne dei dati e di fornirne una rappresentazione grafica. In particolare, i decadimenti successivi della particella $\Omega^{-}$ possono essere simulati in un volume di idrogeno liquido, esattamente come nella camera a bolle dell'esperimento originale, mettendo in evidenza le tracce delle varie particelle cariche ed estraendone i loro impulsi.
+
+        La struttura della simulazione è piuttosto standard, infatti è sufficiente selezionare il materiale giusto per il volume del rivelatore e la particella giusta da farvi collidere. A tal proposito, è stato scelto lo stesso valore di campo magnetico dell'esperimento originale, pari a $\SI{2}{\tesla}$, ma sono state fissate delle dimensioni di un ordine di grandezza superiore per la camera ($\SI{15}{m}$ per lato) per essere sicuri di includere tutti i decadimenti. Di fatto, la parte più importante della scrittura del codice consiste nelle condizioni da imporre per selezionare le catene di decadimento giuste, ovvero che si osservino:
+        \begin{itemize}
+            \item La traccia di due pioni negativi $\pi^{-}$ e di un protone $p$, caratteristiche dei decadimenti $\Omega^{-}\rightarrow\Xi^{0}+\pi^{-}$ e $\Lambda^{0}\rightarrow\pi^{-}+p$;
+            \item Le tracce di almeno due coppie elettrone/positrone, caratteristiche del decadimento $\gamma\rightarrow e^{-}+e^{+}$.
+        \end{itemize}
+
+        La simulazione è stata eseguita in due diverse modalità:
+        \begin{enumerate}
+            \item In modalità interattiva: eseguendo un file \textit{vis.mac} ci si è concentrati sull'individuazione prettamente grafica del canale d'oro della scoperta, così da acquisire un'immagine quanto più chiara dopo diversi tentativi;
+            \item In modalità batch: eseguendo un file \textit{run.mac} ci si è concentrati sull'accumulo massivo di dati, senza utilizzare l'interfaccia grafica, così da sperare in una statistica sufficiente per uno spettro di massa invariante della particella $\Omega^{-}$.
+        \end{enumerate}
+
+        \subsection{vis.mac}
+            Nella modalità interattiva, bisogna semplicemente rappresentare correttamente le tracce delle particelle nel volume visualizzato. A tal proposito, è sufficiente dare dei colori identificativi alle particelle e nascondere le tracce delle particelle neutre, esattamente come in una vera camera a bolle.
+            
+            Una volta scritto il codice, è sufficiente ripetere l'evento da simulare fino a quando non si osservano delle tracce quanto più chiare possibili.
+        
+        \subsection{run.mac}
+            Nella modalità batch, invece, non si utilizza nessuna interfaccia grafica e si fa solo in modo che venga scritto un file di testo in cui vengano riportate le tre coordinate dell'impulso delle particelle della catena di decadimento, così da poter risalire alla massa della particella madre con il metodo della massa invariante.
+
+    \newpage
+    \section*{I risultati ottenuti}
+        L'immagine \ref{fig:tracce} rappresenta le tracce complessive di interesse, ottenute dopo qualche tentativo.
+        \begin{figure}[h!]
+            \centering
+            \caption{tracce complessive}
+            \label{fig:tracce}
+            \includegraphics[width=12cm]{risultato.png}
+        \end{figure}
+
+        Nella figura \ref{fig:spettro} è riportato lo spettro di massa invariante della particella $\Omega^{-}$, ottenuto riportando su un istogramma i valori di quest'ultima calcolati mediante una macro di \textit{ROOT}, in grado di leggere il file di testo ottenuto in modalità batch. Il parametro $p0$ rappresenta il centroide nonché la massa:
+        \begin{equation*}
+            \boxed{m(\Omega^{-})=(1787\pm 2)\:\si{\mega\electronvolt}}
+        \end{equation*}
+
+        \begin{figure}[h!]
+            \centering
+            \caption{spettro di massa invariante $\Omega^{-}$}
+            \label{fig:spettro}
+            \includegraphics[width=12cm]{picco_massa_invariante.pdf}
+        \end{figure}
+
+    \newpage
+    \section*{Considerazioni finali}
+        La prima conferma per la simulazione è innanzitutto grafica: le tracce ottenute sono perfettamente in accordo con quelle dell'articolo originale. Per un confronto di maggiore impatto, nella figura \ref{fig:confronto} le due immagini, quella ottenuta e quella dell'articolo originale, sono opportunamente ingrandite, ruotate e colorate per metterne in evidenza la corrispondenza. Non bisogna dimenticare che, nella catena, non è rappresentato il pione neutro $\pi^{0}$, che decade nei due fotoni,
+         avente un tempo di vita media estremamente breve e quindi un percorso praticamente infinitesimo.
+
+        \begin{figure}[h!]
+            \centering
+            \caption{confronto tracce}
+            \label{fig:confronto}
+            \includegraphics[width=14cm]{confronto.jpg}
+        \end{figure}
+
+        Per quanto riguarda l'analisi dati con la macro di \textit{ROOT}, invece, appare evidente che:
+        \begin{itemize}
+            \item La funzione di fit ottimale non è una gaussiana, ma una distribuzione di Landau, necessaria per tenere conto dell'asimmetria della perdita di energia attraverso strati spessi di materia;
+            \item Si è ritenuto di sommare, alla funzione di fit, un polinomio di primo grado, con l'obiettivo di simulare l'andamento del fondo combinatorio degli eventi spuri e quindi di abbassare notevolmente il valore del chi quadro ridotto;
+            \item Il fit sovrastima la massa della particella $\Omega^{-}$.
+        \end{itemize}
+
+        L'utilizzo della funzione di Landau è necessario quando si considerano strati (fisicamente) sottili di materia, dove il contributo stocastico alla perdita di energia fornisce risultati asimmetrici e quindi tutt'altro che di natura gaussiana. Infatti, al contrario di come si potrebbe pensare, anche se le particelle possono percorrere metri di camera, l'idrogeno liquido è poco denso e fisicamente risulta comunque sottile.
+
+        Il fondo combinatorico, invece, è generato dall'accoppiamento scorrelato di particelle anche di sciami secondari, è privo di strutture risonanti ed è governato unicamente dall'andamento continuo dello spazio delle fasi. Per questo motivo è corretto rappresentarlo con un polinomio, in questo caso di primo grado, dato che ogni funzione liscia è approssimabile con un polinomio di grado $n$, per il teorema di Taylor.
+
+        Il fatto che la massa sia sovrastimata, invece, è legato alle condizioni imposte per la selezione degli eventi giusti. Infatti, mentre sono richiesti \textit{esattamente} due pioni e un protone, per quanto riguarda i leptoni delle coppie elettrone-positrone ne sono richiesti \textit{almeno} quattro. Questa scelta è motivata dal fatto che, richiedendone esattamente quattro, si perderebbero tutti gli eventi in cui la catena della scoperta si riproduca perfettamente, ma vengano prodotte coppie ulteriori dai fotoni emessi successivamente per effetto Bremsstrahlung. Quando si rende meno stringente la condizione, però, capita che gli impulsi delle coppie con energia superiore non siano quelli giusti. A tal proposito, supponiamo che nella catena d'oro della scoperta si producano due fotoni con una grande differenza di energia, dove $E(\gamma_1)>E(\gamma_2)$, e che entrambi decadano regolarmente nelle due coppie elettrone-positrone. Può accadere, in questo caso, che un leptone proveniente da $\gamma_1$ produca, per effetto Bremsstrahlung, un fotone $\gamma_x$ più energetico di $\gamma_2$. Visto che gli impulsi che vengono scritti nel file di testo sono quelli del leptoni provenienti dai due fotoni a energia superiore, l'energia può essere sovrastimata se $E(\gamma_1)+E(\gamma_x)>E(\gamma_1)+E(\gamma_2)$, causando infine un valore errato di massa per la particella $\Omega^{-}$.
+
+
+        Complessivamente, la simulazione riproduce con successo la scoperta, e mette in evidenza il motivo per cui la scoperta della particella $\Omega^{-}$ sia a tutti gli effetti un \textit{golden event}: non solo bisogna attendere che essa decada nella catena giusta per metterne in evidenza la scoperta, ma bisogna anche sperare di produrla nel punto giusto della camera a bolle, dato che nella simulazione si è partiti da una particella supposta già creata, esattamente al centro dell'apparato. A tal proposito, nonostante l'avvento delle simulazioni e di rivelatori molto più sofisticati, gli esperimenti delle camere a bolle rimangono tuttora dei \textit{golden standards} della fisica nucleare e particellare.
+\end{document}

@@ -1,0 +1,23 @@
+# Cartella di compilazione Geant4 / CMake
+build/
+
+# File di sistema macOS
+.DS_Store
+
+# File temporanei di LaTeX (cartella relazione/)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# File temporanei generati da ROOT (se compili macro con +)
+*_C.so
+*_C.d
+*_C_ACLiC_dict_rdict.pcm
+*.root
+
+# File di dati generati dalla simulazione (decommenta se troppo pesante, >50 MB)
+# dati_cinematica.txt
